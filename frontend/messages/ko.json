@@ -480,6 +480,7 @@
       "backToTemplates": "템플릿 목록으로 돌아가기"
     },
     "editor": {
+      "starterInstanceCount": "인스턴스 개수",
       "newTitle": "새 템플릿",
       "uiMode": "UI 모드",
       "yamlMode": "YAML 모드",

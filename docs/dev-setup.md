@@ -76,7 +76,7 @@ corepack enable && corepack prepare pnpm@10.15.0 --activate
 
 # Go (go.mod 가 요구하는 버전 이상)
 # https://go.dev/dl/ 에서 최신 stable 확인 후
-GO_VERSION=1.26.2
+GO_VERSION=1.27.4
 wget https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
 sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go${GO_VERSION}.linux-amd64.tar.gz
 echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc

@@ -250,13 +250,7 @@ var (
 // handler passes. Each entry has to be argued from the code; the alternative is
 // documenting a response no client will ever receive, which is the failure this
 // spec's review turned up in the first place.
-var unreachableOnRoute = map[string]string{
-	// GetOpenAPIIndex calls proxyOpenAPI(c, "") and openapiUpstreamSegments
-	// returns (nil, nil) for the empty string, so neither the validation nor
-	// the prefix assertion below it can fire. The 400 belongs to the sibling
-	// route GET /v1/clusters/{name}/openapi/{gv}, where gv is caller-supplied.
-	"GET /v1/clusters/:name/openapi 400": "index passes a constant empty gv",
-}
+var unreachableOnRoute = map[string]string{}
 
 var statusNames = map[string]string{
 	"StatusOK": "200", "StatusCreated": "201", "StatusNoContent": "204",

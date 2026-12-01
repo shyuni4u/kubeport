@@ -54,6 +54,10 @@ type clusterSummary struct {
 }
 
 func (h *Handlers) ListClusters(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	cs, err := h.deps.Store.ListClusters(c.Request.Context())
 	if err != nil {
 		internalError(c, "ListClusters", err)

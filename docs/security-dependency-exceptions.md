@@ -1,4 +1,4 @@
-# 보안 의존성 예외 (2026-11-24 재검토)
+# 보안 의존성 예외 (2026-12-01 재검토)
 
 `frontend/package.json`의 `pnpm.auditConfig.ignoreGhsas`는 아래에 문서화된 권고에만 적용되는 임시 예외다. 감사 임계값은 유지하며 다른 권고는 계속 게이트를 막는다.
 
@@ -21,3 +21,11 @@
 사용자가 2026-11-18 명시적으로 승인한 범위에 따라 기존 감사 임계값을 유지하면서 위 GHSA만 일시적으로 제외한다. 수정 버전이 출시되면 잠금 파일을 갱신하고 즉시 예외를 제거한다. 매 의존성 업데이트에서 재검토하며, 추출 기능·사용자 입력 glob·이미지 최적화를 도입하기 전에도 재평가한다. `pnpm build`의 `scripts/verify-runtime-dependencies.mjs`가 실제 빌드 trace에 npm picomatch/Parcel watcher가 없고 이미지 최적화와 원격 패턴이 비활성 상태인지 검사한다. 2026-11-24 재조회에서도 npm 최신 picomatch는 4.0.7이며 이 권고의 수정 버전은 없다. 이 예외 한 건은 유지하고 다음 주간 점검(2026-12-01)에 수정 버전과 유지 필요성을 재검토한다. next-intl 4.15.3의 picomatch 업데이트 안내는 다른 권고에 대한 것으로, 이 권고의 해제를 뜻하지 않는다.
 
 근거: https://github.com/advisories/GHSA-fc5q-39xc-vjpf
+
+## 2026-12-01 주간 재검토
+
+GitHub Advisory API에서 `GHSA-fc5q-39xc-vjpf`는 여전히 `<=4.0.7`, 수정 버전 없음이며 npm 최신 picomatch도 4.0.7이다. next-intl 4.16.2로 갱신해도 이 권고를 해결하는 패치는 없으므로 승인된 예외 한 건을 유지한다. `createNextIntlPlugin("./i18n/request.ts")` 설정과 추출 기능 비활성 상태도 유지하며, 이번 production 빌드는 기존 runtime trace 가드를 36개 trace에서 통과했다. 다음 재검토일은 2026-12-08이다.
+
+이슈 #528의 잠금 파일을 pnpm 10.15.0으로 중복 제거하고 선언된 semver 범위 안에서 갱신했다. 감사 임계값, 기존 GHSA 예외, 고정된 Next/React/Monaco 버전은 변경하지 않았다. `pnpm audit --prod --json`은 0건이며 전체 감사는 3건(high 1, moderate 1, low 1)이다. 남은 high/moderate는 `@openai/apps-sdk-ui@0.2.2`가 정확히 고정한 lodash 4.17.21이고, low는 그 하위 `rehype-katex > katex`다. 이들은 `design:dev`용 SDK의 전이 의존성으로 범위 안 갱신만으로 해결되지 않는다. 같은 날 npm 최신 SDK도 0.2.2이며 lodash 4.17.21 / rehype-katex 7.0.1 고정이 유지되어 수정된 SDK 릴리스는 없다. 업스트림 SDK가 이 핀을 수정하면 갱신하고 감사를 다시 확인한다. 새 감사 예외나 overrides를 추가하지 않았다.
+
+조회 근거: [picomatch 권고](https://github.com/advisories/GHSA-fc5q-39xc-vjpf), [npm 최신 버전](https://registry.npmjs.org/picomatch/latest). 감사 결과는 조회 시점 기준이며 이후 권고에 따라 달라질 수 있다.

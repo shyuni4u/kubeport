@@ -236,6 +236,7 @@ paths:
         (`templates/_helpers.tpl`, `kubeport.devAdminEmails`). Keep it to the
         smallest possible list, and empty it once the IdP emits groups.
       responses:
+        "400": { $ref: "#/components/responses/ValidationError" }
         "200":
           description: OK
           content:
@@ -263,6 +264,7 @@ paths:
         admin included — see issue #52. Non-demo app admins can read them through
         GET /v1/clusters/{name}/settings.
       responses:
+        "400": { $ref: "#/components/responses/ValidationError" }
         "200":
           description: OK
           content:
@@ -648,6 +650,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/ClusterName"
       responses:
+        "400": { $ref: "#/components/responses/ValidationError" }
         "200":
           description: Passed through from the cluster.
           content:
@@ -1099,6 +1102,7 @@ paths:
         demo line (#238).
       parameters: [{ $ref: "#/components/parameters/TemplateName" }]
       responses:
+        "400": { $ref: "#/components/responses/ValidationError" }
         "200":
           description: OK
           content:
@@ -1184,6 +1188,7 @@ paths:
         that matches no template, with the same body.
       parameters: [{ $ref: "#/components/parameters/TemplateName" }]
       responses:
+        "400": { $ref: "#/components/responses/ValidationError" }
         "200":
           description: OK
           content:

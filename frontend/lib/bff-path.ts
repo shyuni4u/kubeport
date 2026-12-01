@@ -45,7 +45,8 @@ export function requestIdFor(headers: Headers): string {
  * build API paths from their own route params (#374).
  */
 export function upstreamUrl(base: string, path: string[], search: string): string | null {
-  if (!path.every(isSafePathSegment)) {
+  // These decoded delimiters would truncate the path when joined into a URL.
+  if (!path.every(segment => isSafePathSegment(segment) && !/[?#]/.test(segment))) {
     return null;
   }
 

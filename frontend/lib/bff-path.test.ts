@@ -34,6 +34,8 @@ describe("upstreamUrl", () => {
     [["."]],
     [[""]],
     [["templates", ""]],
+    [["templates", "name?query=1", "versions"]],
+    [["templates", "name#fragment", "versions"]],
     [["a/b"]],
     [["a\\b"]],
   ])("rejects %j", (path) => {

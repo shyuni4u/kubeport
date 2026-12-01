@@ -73,10 +73,18 @@ func (p *openapiProxy) transportFor(caBundle string) (http.RoundTripper, error) 
 }
 
 func (h *Handlers) GetOpenAPIIndex(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	h.proxyOpenAPI(c, "")
 }
 
 func (h *Handlers) GetOpenAPIGroupVersion(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	gv := strings.TrimPrefix(c.Param("gv"), "/")
 	if gv == "" {
 		writeError(c, http.StatusBadRequest, "validation-error", "gv required")

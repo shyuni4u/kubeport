@@ -205,15 +205,8 @@ func (h *Handlers) UpdateRelease(c *gin.Context) {
 
 	// DB update. On failure, try to re-apply the OLD rendered_yaml so k8s
 	// reflects the committed DB state. Best-effort — log any rollback error.
-	//
-	// TODO(rollback-test): cover this branch with a unit test that forces
-	// UpdateReleaseValuesAndVersion to fail and asserts (a) response is 500,
-	// (b) fakeK8sApplier.applied contains the OLD rendered_yaml as its most
-	// recent entry. Requires either extracting a narrow Store interface for
-	// api.Deps (currently concrete *store.Store) or wrapping the pgxpool
-	// with a "fail-next-exec" shim — either is >30 lines across routes.go +
-	// test fixtures, outside Plan 3 Task 2's scope. Reviewer accepted a
-	// deferred TODO per the Task 2 review notes.
+	// Added objects are not pruned by re-apply; their release-id labels let
+	// the existing release deletion path reclaim them.
 	if err := h.deps.Store.UpdateReleaseValuesAndVersion(ctx, store.UpdateReleaseValuesAndVersionParams{
 		ID:                id,
 		TemplateVersionID: tv.ID,

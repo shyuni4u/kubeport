@@ -15,6 +15,10 @@ import (
 // miss or when the cached email/display_name drift from the ID-token claims,
 // to keep /v1/me off the write path on the hot call pattern.
 func (h *Handlers) GetMe(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	u, ok := auth.UserFrom(c.Request.Context())
 	if !ok {
 		writeError(c, http.StatusUnauthorized, "unauthenticated", "user not in context")
