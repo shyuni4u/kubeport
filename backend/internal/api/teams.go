@@ -148,6 +148,10 @@ type addMemberReq struct {
 }
 
 func (h *Handlers) ListTeamMembers(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	tid, ok := parseUUIDParam(c, "id")
 	if !ok {
 		return

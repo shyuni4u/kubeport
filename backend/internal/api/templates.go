@@ -324,6 +324,10 @@ func (h *Handlers) versionHiddenByDemoScope(c *gin.Context, name, detail string)
 }
 
 func (h *Handlers) GetTemplate(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	ctx := c.Request.Context()
 	t, err := h.deps.Store.GetTemplateByName(ctx, c.Param("name"))
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -356,6 +360,10 @@ func (h *Handlers) GetTemplate(c *gin.Context) {
 }
 
 func (h *Handlers) ListTemplateVersions(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	ctx := c.Request.Context()
 	name := c.Param("name")
 	// A name that matches no template answers exactly like a template the
@@ -414,6 +422,10 @@ func (h *Handlers) ListTemplateVersions(c *gin.Context) {
 }
 
 func (h *Handlers) GetTemplateVersion(c *gin.Context) {
+	if !onlyQuery(c) {
+		return
+	}
+
 	name := c.Param("name")
 	v64, err := strconv.ParseInt(c.Param("v"), 10, 32)
 	if err != nil {

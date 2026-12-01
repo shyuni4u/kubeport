@@ -480,6 +480,7 @@
       "backToTemplates": "Back to templates"
     },
     "editor": {
+      "starterInstanceCount": "Instance count",
       "newTitle": "New template",
       "uiMode": "UI mode",
       "yamlMode": "YAML mode",

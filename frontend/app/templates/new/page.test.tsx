@@ -2,19 +2,21 @@ import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
+import en from "@/messages/en.json";
+import { parse } from "yaml";
 import ko from "@/messages/ko.json";
 import starters from "@/lib/resource-starters.json";
 import Page from "./page";
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(location.search),
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
 }));
 vi.mock("@/components/editor/EditorLayout", () => ({ EditorLayout: ({ tree, inspector }: { tree: ReactNode; inspector: ReactNode }) => <>{tree}{inspector}</> }));
 vi.mock("@/components/YamlPreview", () => ({ YamlPreview: () => null }));
 vi.mock("@/components/TemplateValidation", () => ({ TemplateValidation: () => null }));
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); history.replaceState(null, "", "/"); });
 
 async function setup() {
   const fetchMock = vi.fn(async (url: string) => {
@@ -80,3 +82,18 @@ it("preserves the remaining selection and avoids duplicate names after removal a
   expect(body.ui_state.resources.map((r: { name: string }) => r.name)).toEqual(["deployment-2", "deployment-1"]);
 });
 
+
+it.each([{locale: "ko", messages: ko, label: "인스턴스 개수"}, {locale: "en", messages: en, label: "Instance count"}])("saves the YAML starter label in $locale", async ({locale, messages, label}) => {
+  history.replaceState(null, "", "/templates/new?mode=yaml");
+  const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response(JSON.stringify({ teams: [], name: "starter-test" }), {status: 200}));
+  vi.stubGlobal("fetch", fetchMock);
+  render(<NextIntlClientProvider locale={locale} messages={messages}><Page /></NextIntlClientProvider>);
+  fireEvent.change(screen.getByRole("textbox", {name: messages.templates.editor.meta.name}), {target: {value: "starter-test"}});
+  const save = screen.getByRole("button", {name: messages.templates.editor.saveDraft});
+  await waitFor(() => expect(save).toBeEnabled());
+  fireEvent.click(save);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/v1/templates", expect.objectContaining({method: "POST"})));
+  const request = fetchMock.mock.calls.find(args => args[0] === "/api/v1/templates") as unknown as [string, RequestInit];
+  const body = JSON.parse(request[1].body as string);
+  expect(parse(body.ui_spec_yaml).fields[0].label).toBe(label);
+});

@@ -484,9 +484,9 @@ spec:
           ports: [{ containerPort: 80 }]
 `;
 
-const STARTER_UISPEC = `fields:
+const starterUiSpec = (label: string) => `fields:
   - path: Deployment[web].spec.replicas
-    label: "인스턴스 개수"
+    label: ${JSON.stringify(label)}
     type: integer
     min: 1
     max: 20
@@ -500,7 +500,7 @@ function YamlModeNew({ dirty, onDirty }: ModeProps) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [owningTeamId, setOwningTeamId] = useState<string>("");
   const [resourcesYaml, setResourcesYaml] = useState(STARTER_RESOURCES);
-  const [uispecYaml, setUispecYaml] = useState(STARTER_UISPEC);
+  const [uispecYaml, setUispecYaml] = useState(() => starterUiSpec(t("starterInstanceCount")));
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   // A refused save, kept with its body for ProblemMessage (#6).
