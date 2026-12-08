@@ -29,7 +29,7 @@ func (h *Handlers) CreateTeam(c *gin.Context) {
 	if !bindJSON(c, &r) {
 		return
 	}
-	team, err := h.deps.Store.InsertTeam(c, store.InsertTeamParams{
+	team, err := h.deps.Store.InsertTeam(c.Request.Context(), store.InsertTeamParams{
 		Name:        r.Name,
 		DisplayName: store.PgText(r.DisplayName),
 	})
@@ -54,7 +54,7 @@ func (h *Handlers) ListTeams(c *gin.Context) {
 	demo := auth.IsDemoEmail(u.Email, h.deps.DemoEmailDomain)
 
 	if isKubeportAdmin(u) && !demo {
-		all, err := h.deps.Store.ListTeams(c)
+		all, err := h.deps.Store.ListTeams(c.Request.Context())
 		if err != nil {
 			internalError(c, "ListTeams", err)
 			return
@@ -66,7 +66,7 @@ func (h *Handlers) ListTeams(c *gin.Context) {
 		return
 	}
 
-	user, err := h.deps.Store.GetUserByOidcSubject(c, u.Subject)
+	user, err := h.deps.Store.GetUserByOidcSubject(c.Request.Context(), u.Subject)
 	if err != nil {
 		if !errors.Is(err, pgx.ErrNoRows) {
 			internalError(c, "ListTeams: caller", err)
@@ -76,7 +76,7 @@ func (h *Handlers) ListTeams(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"teams": []any{}})
 		return
 	}
-	mine, err := h.deps.Store.ListTeamsForUser(c, user.ID)
+	mine, err := h.deps.Store.ListTeamsForUser(c.Request.Context(), user.ID)
 	if err != nil {
 		internalError(c, "ListTeamsForUser", err)
 		return
@@ -158,7 +158,7 @@ func (h *Handlers) ListTeamMembers(c *gin.Context) {
 	}
 	u, _ := auth.UserFrom(c.Request.Context())
 	if auth.IsDemoEmail(u.Email, h.deps.DemoEmailDomain) {
-		caller, err := h.deps.Store.GetUserByOidcSubject(c, u.Subject)
+		caller, err := h.deps.Store.GetUserByOidcSubject(c.Request.Context(), u.Subject)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			internalError(c, "ListTeamMembers: caller", err)
 			return
@@ -186,7 +186,7 @@ func (h *Handlers) ListTeamMembers(c *gin.Context) {
 		// write path (see PR #11 review). Instead we differentiate the two
 		// 403 causes: user-not-yet-warm vs. genuine non-member, so an API
 		// caller can tell which fix they need.
-		caller, err := h.deps.Store.GetUserByOidcSubject(c, u.Subject)
+		caller, err := h.deps.Store.GetUserByOidcSubject(c.Request.Context(), u.Subject)
 		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			internalError(c, "ListTeamMembers: caller", err)
 			return
@@ -196,7 +196,7 @@ func (h *Handlers) ListTeamMembers(c *gin.Context) {
 				"user not registered yet; call GET /v1/me first, then retry")
 			return
 		}
-		if _, err := h.deps.Store.GetTeamMembership(c, store.GetTeamMembershipParams{
+		if _, err := h.deps.Store.GetTeamMembership(c.Request.Context(), store.GetTeamMembershipParams{
 			TeamID: tid,
 			UserID: caller.ID,
 		}); err != nil {
@@ -209,7 +209,7 @@ func (h *Handlers) ListTeamMembers(c *gin.Context) {
 		}
 	}
 
-	members, err := h.deps.Store.ListTeamMembers(c, tid)
+	members, err := h.deps.Store.ListTeamMembers(c.Request.Context(), tid)
 	if err != nil {
 		internalError(c, "ListTeamMembers", err)
 		return
@@ -231,7 +231,7 @@ func (h *Handlers) AddTeamMember(c *gin.Context) {
 	}
 	// A well-formed id of no team used to reach the insert, trip the
 	// membership foreign key and answer 500 (#370).
-	if _, err := h.deps.Store.GetTeamByID(c, tid); err != nil {
+	if _, err := h.deps.Store.GetTeamByID(c.Request.Context(), tid); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeError(c, http.StatusNotFound, "not-found", "team not found")
 			return
@@ -239,7 +239,7 @@ func (h *Handlers) AddTeamMember(c *gin.Context) {
 		internalError(c, "AddTeamMember", err)
 		return
 	}
-	target, err := h.deps.Store.GetUserByEmail(c, store.PgText(r.Email))
+	target, err := h.deps.Store.GetUserByEmail(c.Request.Context(), store.PgText(r.Email))
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(c, http.StatusNotFound, "user-not-found",
 			"user must have logged in at least once before being added to a team")
@@ -249,7 +249,7 @@ func (h *Handlers) AddTeamMember(c *gin.Context) {
 		internalError(c, "AddTeamMember", err)
 		return
 	}
-	m, err := h.deps.Store.InsertTeamMembership(c, store.InsertTeamMembershipParams{
+	m, err := h.deps.Store.InsertTeamMembership(c.Request.Context(), store.InsertTeamMembershipParams{
 		UserID: target.ID,
 		TeamID: tid,
 		Role:   r.Role,
@@ -281,7 +281,7 @@ func (h *Handlers) RemoveTeamMember(c *gin.Context) {
 	if !ok {
 		return
 	}
-	if _, err := h.deps.Store.GetTeamByID(c, tid); err != nil {
+	if _, err := h.deps.Store.GetTeamByID(c.Request.Context(), tid); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeError(c, http.StatusNotFound, "not-found", "team not found")
 			return
@@ -289,7 +289,7 @@ func (h *Handlers) RemoveTeamMember(c *gin.Context) {
 		internalError(c, "RemoveTeamMember", err)
 		return
 	}
-	if err := h.deps.Store.DeleteTeamMembership(c, store.DeleteTeamMembershipParams{TeamID: tid, UserID: uid}); err != nil {
+	if err := h.deps.Store.DeleteTeamMembership(c.Request.Context(), store.DeleteTeamMembershipParams{TeamID: tid, UserID: uid}); err != nil {
 		internalError(c, "RemoveTeamMember", err)
 		return
 	}

@@ -16,7 +16,7 @@ import { MetaRow, TemplateMeta } from "@/components/editor/MetaRow";
 import { InstancesToggle } from "@/components/editor/InstancesToggle";
 import { BottomBar, UnsavedChangesStatus } from "@/components/editor/BottomBar";
 import { TemplateValidation } from "@/components/TemplateValidation";
-import { problemDetail, saveFailure } from "@/components/editor/saveError";
+import { saveFailure } from "@/components/editor/saveError";
 import { ProblemMessage, type RequestFailure } from "@/components/ProblemMessage";
 import { findUnlabelledExposedField, stableStringify, useBeforeUnloadWhenDirty, useDirtyAgainstBaseline } from "@/components/editor/useDirtyGuard";
 import { YamlEditor } from "@/components/YamlEditor";
@@ -330,16 +330,7 @@ function UIModeEdit({ dirty, onDirty }: ModeProps) {
           body: JSON.stringify(patchBody),
         });
         if (!patchRes.ok) {
-          // The sentence quotes the Problem's detail rather than the whole
-          // body, which used to land here as a line of JSON (#6).
-          const body = (await patchRes.text().catch(() => "")).trim();
-          setFailure({
-            message: t("errors.metaSave", { status: patchRes.status, detail: problemDetail(body) }),
-            status: patchRes.status,
-            body,
-            at: new Date().toISOString(),
-            omitDetail: true,
-          });
+          setFailure(await saveFailure(t, patchRes, { metadata: true }));
           return;
         }
         // Stored, whatever the version write below does. A retry now compares

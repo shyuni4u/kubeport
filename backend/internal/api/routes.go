@@ -223,7 +223,7 @@ func NewRouter(cfg config.Config, deps Deps) *gin.Engine {
 	v.POST("/templates/validate", rateLimit(upstream), noDemo, h.ValidateTemplate)
 	v.POST("/templates/:name/render", h.PreviewRender)
 	v.GET("/templates/:name", h.GetTemplate)
-	v.PATCH("/templates/:name", h.UpdateTemplate)
+	v.PATCH("/templates/:name", noDemoAuthoring, h.UpdateTemplate)
 	v.DELETE("/templates/:name", noDemoAuthoring, h.DeleteTemplate)
 	v.GET("/templates/:name/versions", h.ListTemplateVersions)
 	v.POST("/templates/:name/versions", rateLimit(authoring), h.CreateTemplateVersion)

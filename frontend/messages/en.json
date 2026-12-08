@@ -522,6 +522,7 @@
         "generic": "Save failed (HTTP {status}). {detail}",
         "rateLimited": "Too many requests just now, so this one was refused. Your edits are still here — try saving again in a few seconds.",
         "payloadTooLarge": "This template is over the 4 MiB request limit, so it was not saved. Your edits are still here. Saving the same content again will be refused — trim the resources or split the template, then save.",
+        "demoMetadataRestricted": "Template names, descriptions, and tags cannot be changed in the demo. Revert metadata changes to save your draft content.",
         "metaSave": "Failed to save template metadata (HTTP {status}). {detail}",
         "schemaLoad": "Could not load the {kind} schema. {detail}",
         "versionLoad": "Could not load version {version}.",

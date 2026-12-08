@@ -9,7 +9,7 @@ import { problemTitle } from "@/lib/problem";
 
 type Translator = (key: string, values?: Record<string, string | number>) => string;
 
-type SaveOptions = { creating?: boolean };
+type SaveOptions = { creating?: boolean; metadata?: boolean };
 
 /**
  * The failed save as ProblemMessage shows it (#6): the sentence below, the
@@ -37,7 +37,7 @@ export async function saveErrorMessage(t: Translator, res: Response, opts: SaveO
   return (await saveFailure(t, res, opts)).message;
 }
 
-function saveMessageFor(t: Translator, status: number, body: string, { creating = false }: SaveOptions): string {
+function saveMessageFor(t: Translator, status: number, body: string, { creating = false, metadata = false }: SaveOptions): string {
   // The kind is read from the whole body; only the sentence shown is the detail.
   const detail = problemDetail(body);
   switch (status) {
@@ -54,6 +54,7 @@ function saveMessageFor(t: Translator, status: number, body: string, { creating 
       // on the new-template screen that they "can only edit demo templates"
       // named a rule that was not what stopped them.
       if (problemTitle(body) === "demo-restricted") {
+        if (metadata) return t("errors.demoMetadataRestricted");
         return creating ? t("errors.demoCreateRestricted") : t("errors.demoRestricted");
       }
       return t("errors.forbidden");

@@ -37,7 +37,8 @@ func TestDemoAdmin_CannotEditNonDemoOwnedTemplate(t *testing.T) {
 	adminRouter := api.NewRouter(config.Config{}, api.Deps{Verifier: adminVerifier{}, Store: s})
 	tplName := seedGlobalTemplate(t, adminRouter)
 
-	demoRouter := newDemoAdminRouter(t, s, &fakeK8sApplier{})
+	// Opt in to authoring so this tests ownership, not the default demo gate.
+	demoRouter := newDemoAdminRouterWithTemplateCreate(t, s)
 	body, _ := json.Marshal(map[string]any{"display_name": "hijacked"})
 	w := do(t, demoRouter, http.MethodPatch, "/v1/templates/"+tplName, bytes.NewReader(body))
 	require.Equal(t, http.StatusNotFound, w.Code, w.Body.String())

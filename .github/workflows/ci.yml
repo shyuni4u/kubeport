@@ -231,19 +231,12 @@ jobs:
     # hits the machines that run it; a vitest critical sat here unseen because
     # the gate was --prod only).
     #
-    # Why --prod stops at high rather than moderate (#438): the findings it
-    # cannot clear are DOMPurify, reached only through
-    # @monaco-editor/react > monaco-editor. Monaco vendors its own copy of
-    # DOMPurify into its dist and pins the npm package to the same version, so
-    # this number is a faithful proxy for the sanitizer the editor actually
-    # runs — and it moves only when Monaco cuts a release. monaco-editor
-    # 0.58.0 carries DOMPurify 3.4.17 (0.56.0 carried 3.4.8, #450); whenever
-    # upstream DOMPurify moves ahead again, the gap is findings nothing in this
-    # repo can clear. A pnpm.overrides entry would zero them while changing no
-    # shipped byte, which is why there is none.
-    #
-    # Temporary Monaco exceptions and removal criteria: docs/security-dependency-exceptions.md (#478).
-    # Self-hosting removes CDN execution but does not patch the vendored sanitizer.
+    # Production high and all-dependency critical remain the audit gates.
+    # Monaco vendors DOMPurify: an npm override alone does not patch its dist.
+    # Our pinned pnpm patch replaces both actual ESM and AMD sanitizer code;
+    # prepare-monaco verifies their hashes before copying browser assets.
+    # Patch provenance, removal criteria and the sole picomatch exception:
+    # docs/security-dependency-exceptions.md.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

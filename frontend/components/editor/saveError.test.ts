@@ -149,3 +149,8 @@ describe("findUnlabelledExposedField", () => {
     ).toBeNull();
   });
 });
+
+it("explains a demo metadata refusal and preserves the draft", async () => {
+  const failure = await saveFailure(t, res(403, '{"title":"demo-restricted","status":403}'), { metadata: true });
+  expect(failure.message).toBe("데모에서는 템플릿 이름·설명·태그를 바꿀 수 없습니다. 메타데이터 변경을 되돌리면 초안 내용을 저장할 수 있습니다.");
+});

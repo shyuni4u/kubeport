@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithIntl } from "@/tests/intl-test-utils";
 import { LocaleSwitch } from "./LocaleSwitch";
@@ -28,9 +28,11 @@ describe("LocaleSwitch", () => {
     renderWithIntl(<LocaleSwitch />);
     const trigger = screen.getByRole("combobox", { name: "언어 선택" });
     await user.click(trigger);
+    // Wait for the portalled list to mount before sending its dismiss key.
+    await screen.findByRole("listbox");
     await user.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
     expect(trigger).toHaveFocus();
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(refresh).not.toHaveBeenCalled();
     expect(document.cookie).not.toContain("NEXT_LOCALE=");
   });
