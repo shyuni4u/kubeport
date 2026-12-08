@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     process.env.NODE_ENV !== "production" ? [externalOrigin(req)] : [];
   let response: NextResponse;
   if (!origin || !acceptable.includes(origin)) {
-    response = bffProblem("forbidden", 403, "cross-origin request rejected", requestId);
+    response = bffProblem("rbac-denied", 403, "cross-origin request rejected", requestId);
   } else {
     try {
       const session = await getSession();

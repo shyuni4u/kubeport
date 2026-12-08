@@ -236,7 +236,7 @@ func (h *Handlers) evaluateTemplateAccess(ctx context.Context, rc *reqCache, own
 // list and the read routes hide. The reasoned 403 is for templates the caller
 // can see — published ones, or a team viewer's own team's.
 func (h *Handlers) ensureTemplateEditor(c *gin.Context, name string) (store.GetTemplateByNameRow, bool) {
-	tpl, err := h.deps.Store.GetTemplateByName(c, name)
+	tpl, err := h.deps.Store.GetTemplateByName(c.Request.Context(), name)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(c, http.StatusNotFound, "not-found", "template "+name)
 		return store.GetTemplateByNameRow{}, false

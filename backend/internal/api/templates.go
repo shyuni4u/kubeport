@@ -740,7 +740,7 @@ func (h *Handlers) UpdateTemplateVersion(c *gin.Context) {
 		writeError(c, http.StatusBadRequest, "validation-error", "v must be an integer")
 		return
 	}
-	tv, err := h.deps.Store.GetTemplateVersion(c, store.GetTemplateVersionParams{Name: name, Version: int32(vnum)})
+	tv, err := h.deps.Store.GetTemplateVersion(c.Request.Context(), store.GetTemplateVersionParams{Name: name, Version: int32(vnum)})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(c, http.StatusNotFound, "not-found", "template version")
 		return
@@ -825,7 +825,7 @@ func (h *Handlers) UpdateTemplateVersion(c *gin.Context) {
 		return
 	}
 
-	updated, err := h.deps.Store.UpdateDraftTemplateVersion(c, params)
+	updated, err := h.deps.Store.UpdateDraftTemplateVersion(c.Request.Context(), params)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			// Lost a status race — version flipped out of draft between GetTemplateVersion and UPDATE.
@@ -853,7 +853,7 @@ func (h *Handlers) DeleteTemplateVersion(c *gin.Context) {
 		writeError(c, http.StatusBadRequest, "validation-error", "v must be an integer")
 		return
 	}
-	tv, err := h.deps.Store.GetTemplateVersion(c, store.GetTemplateVersionParams{Name: name, Version: int32(vnum)})
+	tv, err := h.deps.Store.GetTemplateVersion(c.Request.Context(), store.GetTemplateVersionParams{Name: name, Version: int32(vnum)})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(c, http.StatusNotFound, "not-found", "template version")
 		return
@@ -867,7 +867,7 @@ func (h *Handlers) DeleteTemplateVersion(c *gin.Context) {
 			"version is "+tv.Status+"; only drafts can be deleted")
 		return
 	}
-	if _, err := h.deps.Store.DeleteDraftTemplateVersion(c, tv.ID); err != nil {
+	if _, err := h.deps.Store.DeleteDraftTemplateVersion(c.Request.Context(), tv.ID); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeError(c, http.StatusConflict, "conflict", "version is no longer draft")
 			return
@@ -894,7 +894,7 @@ func (h *Handlers) setVersionStatus(c *gin.Context, expected, newStatus string) 
 		writeError(c, http.StatusBadRequest, "validation-error", "v must be an integer")
 		return
 	}
-	tv, err := h.deps.Store.GetTemplateVersion(c, store.GetTemplateVersionParams{Name: name, Version: int32(vnum)})
+	tv, err := h.deps.Store.GetTemplateVersion(c.Request.Context(), store.GetTemplateVersionParams{Name: name, Version: int32(vnum)})
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(c, http.StatusNotFound, "not-found", "template version")
 		return
@@ -914,7 +914,7 @@ func (h *Handlers) setVersionStatus(c *gin.Context, expected, newStatus string) 
 	if newStatus == "published" && !h.sameModeAsTemplate(c, name, tv.UiSpecYaml, tv.ID) {
 		return
 	}
-	updated, err := h.deps.Store.SetTemplateVersionStatus(c, store.SetTemplateVersionStatusParams{
+	updated, err := h.deps.Store.SetTemplateVersionStatus(c.Request.Context(), store.SetTemplateVersionStatusParams{
 		ID: tv.ID, Status: newStatus,
 	})
 	if err != nil {

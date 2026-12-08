@@ -49,7 +49,7 @@ describe("the Monaco build this app runs", () => {
     const source = readFileSync(join(__dirname, "../node_modules/monaco-editor/esm/vs/base/browser/dompurify/dompurify.js"), "utf8");
     const version = /DOMPurify (\d+\.\d+\.\d+)/.exec(source)?.[1];
     expect(version).toBeTruthy();
-    expect(atLeast(version!, "3.4.17")).toBe(true);
+    expect(atLeast(version!, "3.5.1")).toBe(true);
   });
   // Monaco vendors its own DOMPurify, so this version — not the npm
   // dependency tree — decides which sanitizer runs in the browser (#438).

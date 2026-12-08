@@ -24,12 +24,12 @@ func (h *Handlers) GetMe(c *gin.Context) {
 		writeError(c, http.StatusUnauthorized, "unauthenticated", "user not in context")
 		return
 	}
-	existing, err := h.deps.Store.GetUserByOidcSubject(c, u.Subject)
+	existing, err := h.deps.Store.GetUserByOidcSubject(c.Request.Context(), u.Subject)
 	needWrite := err != nil ||
 		existing.Email.String != u.Email ||
 		existing.DisplayName.String != u.Name
 	if needWrite {
-		if _, err := h.deps.Store.UpsertUser(c, store.UpsertUserParams{
+		if _, err := h.deps.Store.UpsertUser(c.Request.Context(), store.UpsertUserParams{
 			OidcSubject: u.Subject,
 			Email:       store.PgText(u.Email),
 			DisplayName: store.PgText(u.Name),

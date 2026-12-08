@@ -154,16 +154,20 @@ func kindsEmittedByHandlers(t *testing.T) map[string]bool {
 // The enum is asserted in both directions, so a kind only the BFF emitted
 // could not be listed: adding it failed "listed but no handler emits it", and
 // leaving it out made docs/machine-clients.md's "the closed list is the
-// ErrorKind enum" false. Today the three the BFF uses happen to be emitted
-// here too, which is precisely why nothing noticed. Read that side as well and
-// the enum covers the whole surface a client sees.
+// ErrorKind enum" false. Scan both app routes and shared lib helpers, excluding
+// tests, so moving a proxy implementation does not silently disable the guard.
 func kindsEmittedByBFF(t *testing.T) map[string]bool {
 	t.Helper()
-	root := filepath.Join("..", "..", "..", "frontend", "app", "api", "v1")
+	root := filepath.Join("..", "..", "..", "frontend")
 	// Not a skip: a guard that silently switches off when a path moves is
 	// worse than no guard, because it still reads as green.
 	_, err := os.Stat(root)
 	require.NoError(t, err, "BFF routes not found at %s — fix this path, do not delete the check", root)
+
+	for _, dir := range []string{"app", "lib"} {
+		_, err := os.Stat(filepath.Join(root, dir))
+		require.NoError(t, err, "BFF source directory %s is missing", dir)
+	}
 
 	re := regexp.MustCompile(`bffProblem\(\s*"([a-z0-9-]+)"`)
 	out := map[string]bool{}
@@ -171,7 +175,13 @@ func kindsEmittedByBFF(t *testing.T) map[string]bool {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() || !strings.HasSuffix(path, ".ts") {
+		if d.IsDir() {
+			if path != root && filepath.Dir(path) == root && d.Name() != "app" && d.Name() != "lib" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(path, ".ts") || strings.HasSuffix(path, ".test.ts") {
 			return nil
 		}
 		b, readErr := os.ReadFile(path)
@@ -186,6 +196,15 @@ func kindsEmittedByBFF(t *testing.T) map[string]bool {
 	require.NoError(t, err)
 	require.NotEmpty(t, out, "found no bffProblem calls under %s — the regex has stopped matching", root)
 	return out
+}
+
+// Representative kinds emitted by each source location: route, shared proxy,
+// and CLI auth route. A nonempty v1-only scan used to pass while missing most.
+func TestBFFKindGuardIncludesSharedHelpersAndAuthRoutes(t *testing.T) {
+	kinds := kindsEmittedByBFF(t)
+	for _, kind := range []string{"not-found", "payload-too-large", "rbac-denied", "unauthenticated", "internal", "validation-error"} {
+		require.True(t, kinds[kind], "BFF scan missed %s", kind)
+	}
 }
 
 // The ErrorKind enum is what a client branches on, so it has to name exactly

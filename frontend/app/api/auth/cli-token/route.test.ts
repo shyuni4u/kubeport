@@ -33,6 +33,7 @@ describe("CLI credential issuance", () => {
   it.each([undefined, "https://attacker.example", "null"])("rejects an untrusted or missing Origin", async originHeader => {
     const res = await POST(req(originHeader ? { origin: originHeader } : {}));
     expect(res.status).toBe(403);
+    expect((await res.json()).title).toBe("rbac-denied");
     expect(mocks.getSession).not.toHaveBeenCalled();
   });
   it("does not trust attacker-supplied forwarded headers", async () => {

@@ -2573,7 +2573,7 @@ components:
         - cluster-config    # 500 — stored registration unusable; `detail` says
                             # to check the cluster's ca_bundle, and the reason
                             # is in the server log rather than the body
-        - internal          # 500 — reason withheld; quote `request_id`
+        - internal          # 500; BFF also uses 502 for upstream reachability failures — quote `request_id`
 
     ClusterSummary:
       type: object

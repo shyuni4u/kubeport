@@ -101,7 +101,7 @@ func (h *Handlers) GetOpenAPIGroupVersion(c *gin.Context) {
 
 func (h *Handlers) RefreshOpenAPI(c *gin.Context) {
 	cluster := c.Param("name")
-	if _, err := h.deps.Store.GetClusterByName(c, cluster); err != nil {
+	if _, err := h.deps.Store.GetClusterByName(c.Request.Context(), cluster); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeError(c, http.StatusNotFound, "not-found", "cluster")
 			return
@@ -128,7 +128,7 @@ func (h *Handlers) RefreshOpenAPI(c *gin.Context) {
 
 func (h *Handlers) proxyOpenAPI(c *gin.Context, gv string) {
 	name := c.Param("name")
-	cluster, err := h.deps.Store.GetClusterByName(c, name)
+	cluster, err := h.deps.Store.GetClusterByName(c.Request.Context(), name)
 	if errors.Is(err, pgx.ErrNoRows) {
 		writeError(c, http.StatusNotFound, "not-found", "cluster "+name)
 		return
