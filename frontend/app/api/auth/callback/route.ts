@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getConfig, client, parseProvider } from "@/lib/oidc";
+import { idTokenExpiry } from "@/lib/id-token-expiry";
 import { createSession } from "@/lib/session";
 import { externalOrigin } from "@/lib/request-origin";
 import { loginErrorFromIdp, type LoginErrorCode } from "@/lib/login-error";
@@ -77,8 +78,9 @@ export async function GET(req: NextRequest) {
     });
 
     const claims = tokens.claims();
-    if (!claims || !tokens.id_token) {
-      console.error("[auth/callback] token response had no id_token or claims");
+    const expiresAt = idTokenExpiry(claims);
+    if (!claims || !tokens.id_token || !expiresAt) {
+      console.error("[auth/callback] token response had no valid id_token expiry or claims");
       return backToLanding(req, "failed");
     }
 
@@ -90,10 +92,6 @@ export async function GET(req: NextRequest) {
       [claims.sub, claims.email ?? null, claims.name ?? null],
     );
     const userId = rows[0].id;
-
-    const expiresAt = tokens.expiresIn()
-      ? new Date(Date.now() + tokens.expiresIn()! * 1000)
-      : new Date(Date.now() + 3600 * 1000);
 
     await createSession(userId, tokens.id_token, tokens.refresh_token, expiresAt, provider);
   } catch (err) {

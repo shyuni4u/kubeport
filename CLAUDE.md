@@ -9,7 +9,7 @@ Swagger가 OpenAPI spec을 UI로 바꿔 주는 것처럼, k8s 리소스를 **추
 
 **🟢 라이브 배포 완료 — https://kubeport.enzo.kr** (OCI Always Free A1, Phase 2 직행). Plan 0~10 실행 완료: 프론트 재설계(0~7) + drift 회수(8) + Helm chart(9) + **OCI 부트스트랩·helm install·Google OIDC·실제 k8s 배포 인프라(10)**. 운영 지식은 반드시 [docs/oci-prod-runbook.md](docs/oci-prod-runbook.md) 참조.
 
-> **▶ 현재 상태 (2026-12-08 확인)** — 기능 현황·미결 운영 조건만 유지한다. 완료 날짜별 로그와 고정 테스트 수는 쌓지 않고 git 이력·CI에서 확인한다. 주간 점검에서는 이 블록의 정확성을 확인하고 상태가 바뀐 주제만 갱신한다.
+> **▶ 현재 상태 (2026-12-15 확인)** — 기능 현황·미결 운영 조건만 유지한다. 완료 날짜별 로그와 고정 테스트 수는 쌓지 않고 git 이력·CI에서 확인한다. 주간 점검에서는 이 블록의 정확성을 확인하고 상태가 바뀐 주제만 갱신한다.
 > - **사용자 흐름**: 다국어 카탈로그, 단일·다중 인스턴스 배포/수정, 릴리스 상태·로그·삭제 흐름과 관리자 UI/YAML 템플릿 편집을 제공한다. 디자인 기준과 수동 QA 원본은 [디자인 기준](docs/design-direction.md)·[사용 흐름 평가](docs/user-flow-review.md)·[QA 체크리스트](docs/qa-checklist.md).
 > - **클러스터 운영·CLI Beta**: 클러스터 설정·진단과 노드/스토리지/네트워크 운영, 설치본별 단기 토큰 CLI를 제공한다. 상세 경계와 진입 파일은 아래 “운영·CLI 기능 영역”을 참조한다.
 > - **API 계약**: `/v1` 오류는 Problem 형식의 닫힌 `ErrorKind`를 사용하며 GET 라우트의 알 수 없는 쿼리는 400으로 거부한다. 경로·쿼리·DB 오류 회귀는 `backend/internal/api/*regression_test.go` 및 `query_routes_test.go`, 기계 클라이언트 계약은 [가이드](docs/machine-clients.md)를 참조한다.

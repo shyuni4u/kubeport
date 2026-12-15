@@ -146,9 +146,24 @@ describe("session token lifetime", () => {
     await expect(getValidToken(session())).resolves.toBeNull();
     expect(query).not.toHaveBeenCalled();
   });
+  it.each([30, 7200, undefined])("stores refreshed ID expiry independently of access lifetime %s", async lifetime => {
+    vi.stubEnv("APP_ENCRYPTION_KEY_B64", Buffer.alloc(32).toString("base64"));
+    const exp = Math.floor(Date.now() / 1000) + 300;
+    refreshTokenGrant.mockResolvedValue({ id_token: "new", claims: () => ({ exp }), expiresIn: () => lifetime });
+    const { getValidToken } = await load();
+    await expect(getValidToken(session())).resolves.toBe("new");
+    expect((query.mock.calls[0][1] as unknown[])[2]).toEqual(new Date(exp * 1000));
+  });
+  it.each([undefined, null, "bad", NaN, Infinity, 1e20, 0])("does not forward or persist invalid refreshed exp %s", async exp => {
+    vi.stubEnv("APP_ENCRYPTION_KEY_B64", Buffer.alloc(32).toString("base64"));
+    refreshTokenGrant.mockResolvedValue({ id_token: "new", claims: () => ({ exp }), expiresIn: () => 3600 });
+    const { getValidToken } = await load();
+    await expect(getValidToken(session())).resolves.toBeNull();
+    expect(query).not.toHaveBeenCalled();
+  });
   it("does not delete the session when persisting refreshed tokens fails", async () => {
     vi.stubEnv("APP_ENCRYPTION_KEY_B64", Buffer.alloc(32).toString("base64"));
-    refreshTokenGrant.mockResolvedValue({ id_token: "new", expiresIn: () => 3600 });
+    refreshTokenGrant.mockResolvedValue({ id_token: "new", claims: () => ({ exp: Math.floor(Date.now() / 1000) + 3600 }), expiresIn: () => 3600 });
     query.mockRejectedValue(new Error("database down"));
     const { getValidToken } = await load();
     await expect(getValidToken(session())).resolves.toBeNull();
