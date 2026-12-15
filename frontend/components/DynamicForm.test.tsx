@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { DynamicForm } from "./DynamicForm";
 import { REDACTED_SECRET, type UISpec } from "@/lib/ui-spec-to-zod";
 import ko from "@/messages/ko.json";
+import en from "@/messages/en.json";
 
 // DynamicForm translates zod issues via next-intl, so every render needs a
 // provider. Korean messages are used so assertions can check real sentences.
@@ -2186,3 +2187,12 @@ describe("DynamicForm quoted path segments", () => {
     expect(screen.getByLabelText(/앱 이름/)).toHaveAttribute("aria-invalid", "true");
   });
 });
+
+ it.each([["ko", ko, "배포하기"], ["en", en, "Deploy"]] as const)("localizes the omitted submit label in %s", (locale, messages, label) => {
+   render(<NextIntlClientProvider locale={locale} messages={messages}><DynamicForm spec={{ fields: [] }} onSubmit={() => {}} /></NextIntlClientProvider>);
+   expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+ });
+ it("preserves a caller's submit label", () => {
+   renderWithIntl(<DynamicForm spec={{ fields: [] }} submitLabel="Custom action" onSubmit={() => {}} />);
+   expect(screen.getByRole("button", { name: "Custom action" })).toBeInTheDocument();
+ });

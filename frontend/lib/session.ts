@@ -1,3 +1,4 @@
+import { idTokenExpiry } from "./id-token-expiry";
 import { cookies } from "next/headers";
 import { pool } from "./db";
 import { getConfig, client, parseProvider } from "./oidc";
@@ -174,9 +175,8 @@ export async function getValidToken(
     const tokens = await client.refreshTokenGrant(config, session.refreshToken);
     if (!tokens.id_token) return null;
 
-    const exp = tokens.expiresIn()
-      ? new Date(Date.now() + tokens.expiresIn()! * 1000)
-      : new Date(Date.now() + 3600 * 1000);
+    const exp = idTokenExpiry(tokens.claims());
+    if (!exp) return null;
 
     await updateSessionTokens(
       session.id,

@@ -18,8 +18,9 @@ describe("LocaleSwitch", () => {
     renderWithIntl(<LocaleSwitch />);
     const trigger = screen.getByRole("combobox", { name: "언어 선택" });
     await user.click(trigger);
+    await screen.findByRole("listbox");
     await user.keyboard("{ArrowDown}{Enter}");
-    expect(document.cookie).toContain("NEXT_LOCALE=en");
+    await waitFor(() => expect(document.cookie).toContain("NEXT_LOCALE=en"));
     expect(refresh).toHaveBeenCalledOnce();
   });
 

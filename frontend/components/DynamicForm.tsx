@@ -194,7 +194,7 @@ export function DynamicForm({
   spec: rawSpec,
   initialValues,
   reenterSecrets,
-  submitLabel = "배포하기",
+  submitLabel,
   submitVariant = "default",
   disabled = false,
   onSubmit,
@@ -223,6 +223,7 @@ export function DynamicForm({
   // RHF treats `.` in names as a nested-path separator. We keep RHF field
   // names dot-free (encoded) and write a thin resolver that decodes values
   // before validation, then returns errors flat-keyed by the encoded names.
+  const deploy = useTranslations("deploy");
   const tv = useTranslations("form.validation");
   const keptSecrets = useMemo(() => keptSecretPaths(initialValues), [initialValues]);
   const reenter = useMemo(() => new Set(reenterSecrets ?? []), [reenterSecrets]);
@@ -365,7 +366,7 @@ export function DynamicForm({
             variant={submitVariant}
             disabled={disabled || form.formState.isSubmitting}
           >
-            {submitLabel}
+            {submitLabel ?? deploy("submit")}
           </Button>
         </div>
       </form>

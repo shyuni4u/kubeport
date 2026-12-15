@@ -1,4 +1,4 @@
-/** Same-origin Monaco distribution copied from the locked npm package by scripts/prepare-monaco.mjs. The vendored DOMPurify version still follows Monaco, not pnpm overrides. */
+/** Same-origin Monaco distribution copied from the locked npm package by scripts/prepare-monaco.mjs. The shipped sanitizer is patched and hash-checked before copying; an npm override alone cannot update it. */
 
 export const MONACO_VERSION = "0.58.0";
 
