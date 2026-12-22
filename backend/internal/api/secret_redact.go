@@ -150,13 +150,13 @@ func sendsRedactedSecret(values json.RawMessage) bool {
 // value is dropped, leaving the template's default. Values that are not a
 // JSON object are returned as they are, for the update's own validation.
 //
-// kept reports whether any stored value was put back: a request whose
-// validation then fails must not say why in terms of that value (see
-// UpdateRelease), or the answer leaks it a bit at a time.
-func restoreRedactedSecrets(next, previous json.RawMessage) (out json.RawMessage, kept bool) {
+// Callers must restore only for the release's immutable deployed version.
+// Cross-version validation must never receive stored Secret values: even its
+// success/failure status could disclose information about them.
+func restoreRedactedSecrets(next, previous json.RawMessage) json.RawMessage {
 	var m map[string]json.RawMessage
 	if err := json.Unmarshal(next, &m); err != nil {
-		return next, false
+		return next
 	}
 	var prev map[string]json.RawMessage
 	_ = json.Unmarshal(previous, &prev)
@@ -171,18 +171,17 @@ func restoreRedactedSecrets(next, previous json.RawMessage) (out json.RawMessage
 		}
 		if old, ok := prev[k]; ok {
 			m[k] = old
-			kept = true
 		} else {
 			delete(m, k)
 		}
 		changed = true
 	}
 	if !changed {
-		return next, false
+		return next
 	}
 	b, err := json.Marshal(m)
 	if err != nil {
-		return next, false
+		return next
 	}
-	return b, kept
+	return b
 }

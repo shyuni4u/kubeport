@@ -107,7 +107,7 @@ func (h *Handlers) UpdateRelease(c *gin.Context) {
 			return
 		}
 	} else {
-		req.Values, _ = restoreRedactedSecrets(req.Values, rel.ValuesJson)
+		req.Values = restoreRedactedSecrets(req.Values, rel.ValuesJson)
 	}
 
 	// Resolve the target version FOR THIS release's template. Going through

@@ -40,8 +40,7 @@ func TestRedactAndRestoreSecretValues_EverySpellingOfASecretPath(t *testing.T) {
 	sent, err := json.Marshal(redacted)
 	require.NoError(t, err)
 	var restored map[string]any
-	back, kept := restoreRedactedSecrets(sent, stored)
-	require.True(t, kept)
+	back := restoreRedactedSecrets(sent, stored)
 	require.NoError(t, json.Unmarshal(back, &restored))
 	require.Equal(t, "sk-1", restored["Secret.stringData.API_KEY"])
 	require.Equal(t, "dG9r", restored["Secret[app].data.T"])
