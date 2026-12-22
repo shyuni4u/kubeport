@@ -9,3 +9,8 @@ it("keeps the reviewed runtime boundary away from translation extraction", () =>
   expect(config).toMatch(/createNextIntlPlugin\("\.\/i18n\/request\.ts"\)/);
   expect(config).not.toMatch(/\bextract\s*:/);
 });
+
+it("does not suppress the withdrawn picomatch advisory", () => {
+  const pkg = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf8"));
+  expect(pkg.pnpm?.auditConfig?.ignoreGhsas ?? []).not.toContain("GHSA-fc5q-39xc-vjpf");
+});
