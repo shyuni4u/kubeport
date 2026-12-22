@@ -1,5 +1,5 @@
-// GHSA-fc5q-39xc-vjpf: the approved temporary exception relies on Parcel's
-// build/dev watcher being absent from the shipped standalone runtime.
+// Preserve the reviewed build/runtime dependency boundary after the advisory
+// withdrawal: Parcel's build/dev watcher must stay outside standalone runtime.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -12,12 +12,12 @@ for (const trace of traces) {
   for (const file of files) {
     // Next's separately bundled compiled/picomatch is not this npm chain.
     if (/node_modules\/(?:@parcel\/watcher|picomatch)\//.test(file.replaceAll('\\', '/'))) {
-      throw new Error(`Reassess picomatch exception: ${trace} ships ${file}`);
+      throw new Error(`Unexpected build-only runtime dependency: ${trace} ships ${file}`);
     }
   }
 }
 const { config } = JSON.parse(readFileSync(join(root, 'required-server-files.json'), 'utf8'));
 if (config.images?.unoptimized !== true || config.images.remotePatterns?.length) {
-  throw new Error('Reassess picomatch exception before enabling image pattern consumers');
+  throw new Error('Review the runtime dependency boundary before enabling image pattern consumers');
 }
 console.log(`Runtime dependency boundary verified across ${traces.length} build traces`);

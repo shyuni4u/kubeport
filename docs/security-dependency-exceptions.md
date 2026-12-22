@@ -1,4 +1,4 @@
-# 보안 의존성 예외 (2026-12-15 재검토)
+# 보안 의존성 예외 (2026-12-22 재검토)
 
 `frontend/package.json`의 `pnpm.auditConfig.ignoreGhsas`는 아래에 문서화된 권고에만 적용되는 임시 예외다. 감사 임계값은 유지하며 다른 권고는 계속 게이트를 막는다.
 
@@ -53,3 +53,7 @@ GitHub 권고 API는 `GHSA-fc5q-39xc-vjpf`의 범위를 여전히 `<=4.0.7`, 수
 npm 최신 Monaco는 0.58.0, picomatch는 4.0.7, 디자인 SDK는 0.2.2로 확인했다. `GHSA-fc5q-39xc-vjpf`는 여전히 `<=4.0.7`에 해당하고 수정 버전은 없다. 기존 사용자 승인 picomatch 예외 한 건을 유지하며 새로운 예외는 추가하지 않는다. Monaco의 실제 DOMPurify 3.5.1 ESM/AMD 패치와 복사 전 해시 검증도 유지한다. 디자인 SDK는 lodash 4.17.21 고정을 유지하고 있어 수정된 SDK 릴리스가 없다.
 
 이번 잠금 파일은 Next 16.5.1과 next-intl 4.17.3을 반영한다. 추출 설정 및 이미지 최적화는 계속 비활성이며 production build의 runtime trace 가드를 적용한다. 감사 임계값은 변경하지 않는다. 이번 production build는 runtime trace 36개를 통과했고, production 감사는 0건, 전체 감사는 기존 SDK의 high 1/moderate 1/low 1건이다. 다음 재검토일은 2026-12-22이다.
+
+## 2026-12-22: picomatch 예외 제거 및 이전 기록 정정
+
+GitHub Advisory API의 `withdrawn_at`은 2026-11-18T15:38:56Z다. 이전 점검은 수정 버전 없음만 확인하고 권고 철회를 놓쳤다. 위 유지 기록은 당시 판단 이력이며 현재 정책이 아니다. `GHSA-fc5q-39xc-vjpf` 감사 예외를 제거한다. runtime trace·추출 비활성·이미지 최적화 가드는 계속 유지한다. npm 최신 Monaco 0.58.0과 SDK 0.2.2는 그대로이며 실제 DOMPurify 3.5.1 패치도 유지한다. 다음 재검토일은 2026-12-29이다.

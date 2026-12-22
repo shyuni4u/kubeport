@@ -122,7 +122,7 @@ Browser ── Next.js (k8s Pod, BFF) ── Go API (in k8s) ── Target k8s c
 ```
 
 - **Frontend**: Next.js 16 (App Router), Tailwind + shadcn/ui, Monaco for YAML, React Hook Form + Zod for dynamic forms. Shipped as a k8s `Deployment` alongside the Go API in the same Helm chart — one `helm install` boots the whole stack.
-- **Backend**: Go 1.26+, Gin, `client-go`, `sqlc`, `atlas`, `coreos/go-oidc`.
+- **Backend**: Go 1.27+, Gin, `client-go`, `sqlc`, `atlas`, `coreos/go-oidc`.
 - **Data**: PostgreSQL 16 (local development runs it in docker compose); OIDC + httpOnly cookie session, refresh tokens encrypted at rest.
 - **Security model**: the app is a UX layer. Every k8s write is performed with the signed-in user's OIDC id_token, so Kubernetes RBAC decides what actually happens.
 
@@ -310,7 +310,7 @@ test databases: [docs/testing.md](docs/testing.md).
 ## Prerequisites
 
 - Docker (for local Postgres + dex)
-- Go 1.26+
+- Go 1.27+
 - Node 20.19+ or 22.12+ (@vitejs/plugin-react 5's engines floor; CI and the image run 24), pnpm 10+
 - [`atlas`](https://atlasgo.io) CLI (DB migrations), `sqlc`
 - `openssl` (the dex cert in step 0; also generates the install secrets above)

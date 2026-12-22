@@ -95,7 +95,7 @@ func (h *Handlers) PreviewRender(c *gin.Context) {
 		// 400 would say whether the stored value matches (security review).
 		// There the placeholder stays as sent and is validated as it is.
 		if tv.ID == rel.TemplateVersionID {
-			r.Values, _ = restoreRedactedSecrets(r.Values, rel.ValuesJson)
+			r.Values = restoreRedactedSecrets(r.Values, rel.ValuesJson)
 		}
 	}
 

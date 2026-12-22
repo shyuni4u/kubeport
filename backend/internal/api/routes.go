@@ -172,6 +172,8 @@ func NewRouter(cfg config.Config, deps Deps) *gin.Engine {
 	// under half that allowance — bounded and throttled, where an unmetered
 	// loop pegs the limit and throttles every other route on the pod.
 	preview := newRateLimiter(120, 4096)
+	// Deployment form renders must not consume editor preview or SSAR budgets.
+	render := newRateLimiter(120, 4096)
 	authoring := newRateLimiter(60, 4096)
 	// GET /releases/:id lists the release's pods on the target apiserver on
 	// every call, so it belongs under a budget like the reads on `upstream`
@@ -221,7 +223,7 @@ func NewRouter(cfg config.Config, deps Deps) *gin.Engine {
 	// editor walkthrough away from the demo admin, which is the tour.
 	v.POST("/templates/preview", rateLimit(preview), h.PreviewTemplate)
 	v.POST("/templates/validate", rateLimit(upstream), noDemo, h.ValidateTemplate)
-	v.POST("/templates/:name/render", h.PreviewRender)
+	v.POST("/templates/:name/render", rateLimit(render), h.PreviewRender)
 	v.GET("/templates/:name", h.GetTemplate)
 	v.PATCH("/templates/:name", noDemoAuthoring, h.UpdateTemplate)
 	v.DELETE("/templates/:name", noDemoAuthoring, h.DeleteTemplate)
