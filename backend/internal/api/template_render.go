@@ -149,7 +149,7 @@ func (h *Handlers) resolveTemplateVersion(c *gin.Context, name, versionQuery str
 	// from "version not found" — the former is the caller's bug.
 	if versionQuery != "" {
 		v64, err := strconv.ParseInt(versionQuery, 10, 32)
-		if err != nil {
+		if err != nil || v64 < 1 {
 			writeError(c, http.StatusBadRequest, "validation-error", "version must be integer")
 			return store.TemplateVersion{}, false
 		}

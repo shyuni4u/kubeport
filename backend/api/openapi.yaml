@@ -1041,7 +1041,7 @@ paths:
           in: query
           required: false
           description: Defaults to the template's current published version.
-          schema: { type: integer, minimum: 1 }
+          schema: { type: integer, minimum: 1, maximum: 2147483647 }
       requestBody:
         required: true
         content:
@@ -1631,7 +1631,7 @@ paths:
               type: object
               required: [version, values]
               properties:
-                version: { type: integer, minimum: 1 }
+                version: { type: integer, minimum: 1, maximum: 2147483647 }
                 values:
                   type: object
                   additionalProperties: true
@@ -2125,7 +2125,7 @@ components:
       name: v
       in: path
       required: true
-      schema: { type: integer, minimum: 1 }
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
     ReleaseID:
       name: id
       in: path
@@ -2952,7 +2952,7 @@ components:
       required: [template, version, cluster, namespace, name, values]
       properties:
         template: { type: string }
-        version: { type: integer, minimum: 1 }
+        version: { type: integer, minimum: 1, maximum: 2147483647 }
         cluster:
           type: string
           description: A registered cluster's `name`.
