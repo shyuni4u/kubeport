@@ -25,7 +25,7 @@ import (
 // (Any such keys on the wire are silently ignored — Gin's default binding
 // drops unknown fields.)
 type updateReleaseReq struct {
-	Version int             `json:"version" binding:"required,min=1"`
+	Version int             `json:"version" binding:"required,min=1,max=2147483647"`
 	Values  json.RawMessage `json:"values"  binding:"required"`
 }
 
@@ -140,7 +140,7 @@ func (h *Handlers) UpdateRelease(c *gin.Context) {
 	rendered, err := template.Render(tv.ResourcesYaml, tv.UiSpecYaml, req.Values, template.Labels{
 		ReleaseName:     rel.Name,
 		TemplateName:    rel.TemplateName,
-		TemplateVersion: req.Version,
+		TemplateVersion: int(tv.Version),
 		ReleaseID:       uid,
 		AppliedBy:       u.Email,
 		Namespace:       rel.Namespace,

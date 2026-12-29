@@ -428,7 +428,7 @@ func (h *Handlers) GetTemplateVersion(c *gin.Context) {
 
 	name := c.Param("name")
 	v64, err := strconv.ParseInt(c.Param("v"), 10, 32)
-	if err != nil {
+	if err != nil || v64 < 1 {
 		writeError(c, http.StatusBadRequest, "validation-error", "version must be integer")
 		return
 	}
@@ -530,7 +530,7 @@ func (h *Handlers) PublishVersion(c *gin.Context) {
 		return
 	}
 	v64, err := strconv.ParseInt(c.Param("v"), 10, 32)
-	if err != nil {
+	if err != nil || v64 < 1 {
 		writeError(c, http.StatusBadRequest, "validation-error", "version must be integer")
 		return
 	}
@@ -735,8 +735,8 @@ func (h *Handlers) UpdateTemplateVersion(c *gin.Context) {
 	if _, ok := h.ensureTemplateEditor(c, name); !ok {
 		return
 	}
-	vnum, err := strconv.Atoi(c.Param("v"))
-	if err != nil {
+	vnum, err := strconv.ParseInt(c.Param("v"), 10, 32)
+	if err != nil || vnum < 1 {
 		writeError(c, http.StatusBadRequest, "validation-error", "v must be an integer")
 		return
 	}
@@ -848,8 +848,8 @@ func (h *Handlers) DeleteTemplateVersion(c *gin.Context) {
 	if _, ok := h.ensureTemplateEditor(c, name); !ok {
 		return
 	}
-	vnum, err := strconv.Atoi(c.Param("v"))
-	if err != nil {
+	vnum, err := strconv.ParseInt(c.Param("v"), 10, 32)
+	if err != nil || vnum < 1 {
 		writeError(c, http.StatusBadRequest, "validation-error", "v must be an integer")
 		return
 	}
@@ -889,8 +889,8 @@ func (h *Handlers) UndeprecateVersion(c *gin.Context) {
 
 func (h *Handlers) setVersionStatus(c *gin.Context, expected, newStatus string) {
 	name := c.Param("name")
-	vnum, err := strconv.Atoi(c.Param("v"))
-	if err != nil {
+	vnum, err := strconv.ParseInt(c.Param("v"), 10, 32)
+	if err != nil || vnum < 1 {
 		writeError(c, http.StatusBadRequest, "validation-error", "v must be an integer")
 		return
 	}

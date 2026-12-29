@@ -27,7 +27,7 @@ const defaultPageLimit = 50
 
 type createReleaseReq struct {
 	Template  string          `json:"template"  binding:"required"`
-	Version   int             `json:"version"   binding:"required,min=1"`
+	Version   int             `json:"version"   binding:"required,min=1,max=2147483647"`
 	Cluster   string          `json:"cluster"   binding:"required"`
 	Namespace string          `json:"namespace" binding:"required"`
 	Name      string          `json:"name"      binding:"required,hostname_rfc1123"`
@@ -216,7 +216,7 @@ func (h *Handlers) CreateRelease(c *gin.Context) {
 	labels := template.Labels{
 		ReleaseName:     r.Name,
 		TemplateName:    r.Template,
-		TemplateVersion: r.Version,
+		TemplateVersion: int(tv.Version),
 		AppliedBy:       u.Email,
 		Namespace:       r.Namespace,
 	}
